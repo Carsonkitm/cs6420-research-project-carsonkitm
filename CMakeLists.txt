@@ -25,3 +25,6 @@ target_link_libraries(tester1 PRIVATE Catch2::Catch2WithMain)
 
 add_executable(tester2 test/tester2.cpp ${ALG_CPP})
 target_link_libraries(tester2 PRIVATE Catch2::Catch2WithMain)
+
+# So `make tester` (as documented in the README) builds both testers at once.
+add_custom_target(tester DEPENDS tester1 tester2)
