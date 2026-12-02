@@ -6,12 +6,14 @@ using namespace std;
 
 int main()
 {
-  Graph g(4);
+  vector<vector<int>> test_mat = {
+    {0, 10, 15, 20},
+    {10, 0, 35, 25},
+    {15, 35, 0, 30},
+    {20, 25, 30, 0}
+  };
 
-  g.add_edge(0,1,5);
-  g.add_edge(1,2,10);
-  g.add_edge(2,3,15);
-  g.add_edge(3,0,20);
+  Graph g(test_mat);
 
   cout << g;
 
