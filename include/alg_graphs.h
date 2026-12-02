@@ -4,7 +4,7 @@
  *  A header file defining multiple graph-related classes. Implemenation is
  *  adapted from the implemenation of red Algorithms 4ed textbook which is
  *  available at https://algs4.cs.princeton.edu/code/.
- *
+ *v
  *  Last modified by: Abdulmalek Al-Gahmi
  *  Last modified on: Aug 24, 2025
  ******************************************************************************/
@@ -19,124 +19,56 @@
 #include <cassert>
 
 /******************************************************************************
- *  Class: BaseGraph
+ *  Class: Graph
  *  A base graph class capturing what is common between undirected and directed
  *  classes.
  ******************************************************************************/
-class BaseGraph
+class Graph
 {
 protected:
   int _V = 0, _E = 0; // Number of vertices and edges
+  std::list<int> *_weights = nullptr;
   std::list<int> *_adj = nullptr;
   void validate_vertex(int v) const;
-  void copy_graph(const BaseGraph &g);
+  void copy_graph(const Graph &g);
 
 public:
   // Constructors
-  BaseGraph() = default;
-  explicit BaseGraph(int V);
+  Graph() = default;
+  explicit Graph(int V);
 
   // Copy constructor and operator
-  BaseGraph(const BaseGraph &);
-  BaseGraph &operator=(const BaseGraph &);
+  Graph(const Graph &);
+  Graph &operator=(const Graph &);
 
   // Move constructor and operator
-  BaseGraph(BaseGraph &&) noexcept;
-  BaseGraph &operator=(BaseGraph &&) noexcept;
+  Graph(Graph &&) noexcept;
+  Graph &operator=(Graph &&) noexcept;
 
   // Vertices and edges
   int V() const;
   virtual void V(int v);
   int E() const;
   bool edge(int v, int w) const;
+  int edge_weight(int v, int w) const;
   std::list<int> adj(int v) const;
 
-  virtual bool is_directed() const = 0;
+  // virtual bool is_directed() const;
 
   // Degrees
-  virtual int degree(int v) const = 0;
+  virtual int degree(int v) const;
 
   // Adding/removing
-  virtual void add_edge(int v, int w) = 0;
-  virtual void remove_edge(int v, int w) = 0;
+  virtual void add_edge(int v, int w, int weight = 0);
+  virtual void remove_edge(int v, int w);
 
   // Input/output
   virtual std::string str() const;
-  friend std::ostream &operator<<(std::ostream &out, const BaseGraph &g);
-  friend std::istream &operator>>(std::istream &in, BaseGraph &g);
+  friend std::ostream &operator<<(std::ostream &out, const Graph &g);
+  friend std::istream &operator>>(std::istream &in, Graph &g);
 
   // Clean up
-  virtual ~BaseGraph() noexcept;
-};
-
-/******************************************************************************
- *  Class: Graph
- *  A class representing undirected graphs
- ******************************************************************************/
-class Graph : public BaseGraph
-{
-public:
-  // Constructors
-  Graph() = default;
-  explicit Graph(int V);
-
-  // Copy and move constructors
-  Graph(Graph &);
-  Graph(Graph &&) noexcept;
-
-  // Vertices and edges
-  bool is_directed() const override;
-
-  // Degrees
-  int degree(int v) const override;
-
-  // Adding/removing/reversing
-  void add_edge(int v, int w) override;
-  void remove_edge(int v, int w) override;
-
-  // Cleanup
-  ~Graph() noexcept;
-};
-
-/******************************************************************************
- *  Class: Digraph
- *  A class representing directed graphs
- ******************************************************************************/
-class Digraph : public BaseGraph
-{
-private:
-  int *indegree = nullptr;
-
-public:
-  // Constructors
-  Digraph() = default;
-  explicit Digraph(int V);
-
-  // Copy constructor and assignment operator
-  Digraph(const Digraph &);
-  Digraph &operator=(const Digraph &);
-
-  // Move constructor and assignment operator
-  Digraph(Digraph &&) noexcept;
-  Digraph &operator=(Digraph &&) noexcept;
-
-  // Vertices and edges
-  void V(int v) override;
-  bool is_directed() const override;
-
-  // Degrees
-  int degree(int v) const override;
-  int out_degree(int v) const;
-  int in_degree(int v) const;
-
-  // Adding/removing/reversing
-  void add_edge(int v, int w) override;
-  void remove_edge(int v, int w) override;
-  // void reverse(Digraph& r) const;
-  Digraph reverse() const;
-
-  // Clean up
-  ~Digraph() noexcept;
+  virtual ~Graph() noexcept;
 };
 
 /******************************************************************************
@@ -162,16 +94,16 @@ struct VertexAttribute
 class DepthFirstSearch
 {
 private:
-  BaseGraph &g;
+  Graph &g;
   VertexAttribute *v_attributes;
   int time = 0;
   int c_count = 0; // Components count
   std::list<int> pre, post;
 
 public:
-  DepthFirstSearch(BaseGraph &g);
-  DepthFirstSearch(BaseGraph &g, int s);
-  DepthFirstSearch(BaseGraph &g, std::list<int> &sources);
+  DepthFirstSearch(Graph &g);
+  DepthFirstSearch(Graph &g, int s);
+  DepthFirstSearch(Graph &g, std::list<int> &sources);
 
   void dfs(int u);
 

@@ -15,11 +15,11 @@
 #include "alg_graphs.h"
 
 /******************************************************************************
- *  Class: BaseGraph
+ *  Class: Graph
  *  A base graph class capturing what is common between undirected and directed
  *  classes.
  ******************************************************************************/
-void BaseGraph::validate_vertex(int v) const
+void Graph::validate_vertex(int v) const
 {
   if (v < 0 || v > _V)
   {
@@ -27,7 +27,7 @@ void BaseGraph::validate_vertex(int v) const
   }
 }
 
-void BaseGraph::copy_graph(const BaseGraph &g)
+void Graph::copy_graph(const Graph &g)
 {
   V(g.V());
   _E = g.E();
@@ -42,21 +42,22 @@ void BaseGraph::copy_graph(const BaseGraph &g)
 }
 
 // Constructors
-BaseGraph::BaseGraph(int V) : _V(V)
+Graph::Graph(int V) : _V(V)
 {
   if (_V != 0)
   {
     _adj = new std::list<int>[V];
+    _weights = new std::list<int>[V];
   }
 }
 
 // copy constructor and operator
-BaseGraph::BaseGraph(const BaseGraph &g) : _V(0)
+Graph::Graph(const Graph &g) : _V(0)
 {
   copy_graph(g);
 }
 
-BaseGraph &BaseGraph::operator=(const BaseGraph &g)
+Graph &Graph::operator=(const Graph &g)
 {
   if (this != &g)
   {
@@ -69,14 +70,14 @@ BaseGraph &BaseGraph::operator=(const BaseGraph &g)
 }
 
 // Move constructor and operator
-BaseGraph::BaseGraph(BaseGraph &&g) noexcept : _V(g._V), _E(g._E), _adj(g._adj)
+Graph::Graph(Graph &&g) noexcept : _V(g._V), _E(g._E), _adj(g._adj)
 {
   g._V = 0;
   g._E = 0;
   g._adj = nullptr;
 }
 
-BaseGraph &BaseGraph::operator=(BaseGraph &&g) noexcept
+Graph &Graph::operator=(Graph &&g) noexcept
 {
   delete[] _adj;
   _V = g._V;
@@ -91,9 +92,9 @@ BaseGraph &BaseGraph::operator=(BaseGraph &&g) noexcept
 }
 
 // Vertices and edges
-int BaseGraph::V() const { return _V; }
+int Graph::V() const { return _V; }
 
-void BaseGraph::V(int V)
+void Graph::V(int V)
 {
   if (_V != 0 && _V != V)
   {
@@ -102,11 +103,12 @@ void BaseGraph::V(int V)
 
   _V = V;
   _adj = new std::list<int>[V];
+  _weights = new std::list<int>[V];
 }
 
-int BaseGraph::E() const { return _E; }
+int Graph::E() const { return _E; }
 
-bool BaseGraph::edge(int v, int w) const
+bool Graph::edge(int v, int w) const
 {
   validate_vertex(v);
   validate_vertex(w);
@@ -115,39 +117,79 @@ bool BaseGraph::edge(int v, int w) const
   return it != list.end();
 }
 
-std::list<int> BaseGraph::adj(int v) const
+int Graph::edge_weight(int v, int w) const
+{
+  validate_vertex(v);
+  validate_vertex(w);
+  auto &list = _adj[v];
+  auto it = std::find(list.begin(), list.end(), w);
+  return it != list.end();
+}
+
+std::list<int> Graph::adj(int v) const
 {
   validate_vertex(v);
   return _adj[v];
 }
 
+// bool Graph::is_directed() const { return false; }
+
+int Graph::degree(int v) const
+{
+  return this->adj(v).size();
+}
+
+// Adding/removing edges
+void Graph::add_edge(int v, int w, int weight)
+{
+  validate_vertex(v);
+  validate_vertex(w);
+  _E++;
+  _adj[v].push_back(w);
+  _weights[v].push_back(weight);
+  _adj[w].push_back(v);
+  _weights[w].push_back(weight);
+}
+
+void Graph::remove_edge(int v, int w)
+{
+  validate_vertex(v);
+  validate_vertex(w);
+  auto &v_list = this->_adj[v];
+  auto it = std::find(v_list.begin(), v_list.end(), w);
+  v_list.erase(it);
+
+  auto w_list = this->_adj[w];
+  it = std::find(w_list.begin(), w_list.end(), v);
+  w_list.erase(it);
+  this->_E--;
+}
+
 // Input/output
-std::string BaseGraph::str() const
+std::string Graph::str() const
 {
   std::ostringstream sout;
   sout << *this;
   return sout.str();
 }
 
-std::ostream &operator<<(std::ostream &out, const BaseGraph &g)
+std::ostream &operator<<(std::ostream &out, const Graph &g)
 {
   out << g._V << std::endl
       << g._E << std::endl;
   for (int v = 0; v < g._V; v++)
   {
     out << v << ": ";
-    for (int w : g._adj[v])
-    {
-      out << w << " ";
-    }
-
+  auto w_it = g._weights[v].begin();
+  for (int w : g._adj[v])
+    out << w << "(" << *w_it++ << ") ";
     out << std::endl;
   }
 
   return out;
 }
 
-std::istream &operator>>(std::istream &in, BaseGraph &g)
+std::istream &operator>>(std::istream &in, Graph &g)
 {
   std::string line;
   while (std::getline(in, line))
@@ -167,203 +209,19 @@ std::istream &operator>>(std::istream &in, BaseGraph &g)
       int w;
       while (ss >> w)
       {
-        if (g.is_directed())
-        {
-          g.add_edge(v, w);
-        }
-        else
-        {
           g._E++;
           g._adj[v].push_back(w);
-        }
       }
     }
   }
-
-  if (!g.is_directed())
-    g._E /= 2;
 
   return in;
 }
 
 // Clean up
-BaseGraph::~BaseGraph() noexcept
+Graph::~Graph() noexcept
 {
   delete[] _adj;
-}
-
-/******************************************************************************
- *  Class: Graph
- *  A class representing undirected graphs
- ******************************************************************************/
-// Constructors
-Graph::Graph(int V) : BaseGraph(V) {}
-
-// Copy and move constructors
-Graph::Graph(Graph &g) : BaseGraph(g) {}
-Graph::Graph(Graph &&g) noexcept : BaseGraph(g) {}
-
-bool Graph::is_directed() const { return false; }
-
-int Graph::degree(int v) const
-{
-  return this->adj(v).size();
-}
-
-// Adding/removing edges
-void Graph::add_edge(int v, int w)
-{
-  validate_vertex(v);
-  validate_vertex(w);
-  _E++;
-  _adj[v].push_back(w);
-  _adj[w].push_back(v);
-}
-
-void Graph::remove_edge(int v, int w)
-{
-  validate_vertex(v);
-  validate_vertex(w);
-  auto &v_list = this->_adj[v];
-  auto it = std::find(v_list.begin(), v_list.end(), w);
-  v_list.erase(it);
-
-  auto w_list = this->_adj[w];
-  it = std::find(w_list.begin(), w_list.end(), v);
-  w_list.erase(it);
-  this->_E--;
-}
-
-// Cleanup
-Graph::~Graph() noexcept {}
-
-/******************************************************************************
- *  Class: Digraph
- *  A class representing directed graphs
- ******************************************************************************/
-// Constructors
-Digraph::Digraph(int V) : BaseGraph(V)
-{
-  if (V != 0)
-  {
-    indegree = new int[V]{0};
-  }
-}
-
-// Copy constructor and  assignment operator
-Digraph::Digraph(const Digraph &g) : BaseGraph(g)
-{
-  if (this->_V != 0)
-  {
-    indegree = new int[this->_V]{0};
-    for (int v = 0; v < this->_V; v++)
-    {
-      indegree[v] = g.indegree[v];
-    }
-  }
-}
-
-Digraph &Digraph::operator=(const Digraph &g)
-{
-  if (this != &g)
-  {
-    this->BaseGraph::operator=(g);
-
-    if (this->_V != 0)
-    {
-      indegree = new int[this->_V]{0};
-      for (int v = 0; v < this->_V; v++)
-      {
-        indegree[v] = g.indegree[v];
-      }
-    }
-  }
-
-  return *this;
-}
-
-// Move constructor and  assignment operator
-Digraph::Digraph(Digraph &&g) noexcept : BaseGraph(g)
-{
-  indegree = g.indegree;
-  g.indegree = nullptr;
-}
-
-Digraph &Digraph::operator=(Digraph &&g) noexcept
-{
-  this->BaseGraph::operator=(g);
-  indegree = g.indegree;
-  g.indegree = nullptr;
-
-  return *this;
-}
-
-// Vertices and edges
-void Digraph::V(int V)
-{
-  BaseGraph::V(V);
-  indegree = new int[V]{0};
-}
-
-bool Digraph::is_directed() const { return true; }
-
-// Degrees
-int Digraph::degree(int v) const
-{
-  return out_degree(v) + in_degree(v);
-}
-
-int Digraph::out_degree(int v) const
-{
-  return this->adj(v).size();
-}
-
-int Digraph::in_degree(int v) const
-{
-  this->validate_vertex(v);
-  return indegree[v];
-}
-
-// Adding/removing edges
-void Digraph::add_edge(int v, int w)
-{
-  validate_vertex(v);
-  validate_vertex(w);
-  _E++;
-  _adj[v].push_back(w);
-  indegree[w]++;
-}
-
-void Digraph::remove_edge(int v, int w)
-{
-  validate_vertex(v);
-  validate_vertex(w);
-  auto &v_list = this->_adj[v];
-  auto it = std::find(v_list.begin(), v_list.end(), w);
-  v_list.erase(it);
-  this->_E--;
-  indegree[w]--;
-}
-
-Digraph Digraph::reverse() const
-{
-  Digraph r;
-  r.V(BaseGraph::V());
-  for (int v = 0; v < BaseGraph::V(); v++)
-  {
-    for (int w : this->adj(v))
-    {
-      r.add_edge(w, v);
-    }
-  }
-
-  return r;
-}
-
-// Cleanup
-Digraph::~Digraph() noexcept
-{
-  delete[] indegree;
 }
 
 /******************************************************************************
@@ -385,7 +243,7 @@ std::ostream &operator<<(std::ostream &out, Color &c)
   return out << "U"; // Unknown
 }
 
-DepthFirstSearch::DepthFirstSearch(BaseGraph &g) : g(g), v_attributes(new VertexAttribute[g.V()])
+DepthFirstSearch::DepthFirstSearch(Graph &g) : g(g), v_attributes(new VertexAttribute[g.V()])
 {
   for (int v = 0; v < g.V(); v++)
   {
@@ -396,7 +254,7 @@ DepthFirstSearch::DepthFirstSearch(BaseGraph &g) : g(g), v_attributes(new Vertex
   }
 }
 
-DepthFirstSearch::DepthFirstSearch(BaseGraph &g, int s) : g(g), v_attributes(new VertexAttribute[g.V()])
+DepthFirstSearch::DepthFirstSearch(Graph &g, int s) : g(g), v_attributes(new VertexAttribute[g.V()])
 {
   if (v_attributes[s].color == Color::White)
   {
@@ -404,7 +262,7 @@ DepthFirstSearch::DepthFirstSearch(BaseGraph &g, int s) : g(g), v_attributes(new
   }
 }
 
-DepthFirstSearch::DepthFirstSearch(BaseGraph &g, std::list<int> &sources) : g(g), v_attributes(new VertexAttribute[g.V()])
+DepthFirstSearch::DepthFirstSearch(Graph &g, std::list<int> &sources) : g(g), v_attributes(new VertexAttribute[g.V()])
 {
   for (int s : sources)
   {
@@ -421,8 +279,6 @@ void DepthFirstSearch::dfs(int u)
 
   v_attributes[u].time[0] = time;
   v_attributes[u].color = Color::Grey;
-  if (g.is_directed())
-    pre.push_back(u);
   for (int v : g.adj(u))
   {
     if (v_attributes[v].color == Color::White)
@@ -431,8 +287,6 @@ void DepthFirstSearch::dfs(int u)
       dfs(v);
     }
   }
-  if (g.is_directed())
-    post.push_back(u);
   v_attributes[u].color = Color::Black;
   v_attributes[u].component = c_count;
   if (v_attributes[u].parent == -1)
