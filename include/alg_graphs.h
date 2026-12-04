@@ -23,49 +23,27 @@
  *  A base graph class capturing what is common between undirected and directed
  *  classes.
  ******************************************************************************/
-class Graph
+ class Graph
 {
-private:
-  int _V = 0, _E = 0; // Number of vertices and edges
-  std::vector<std::vector<int>> _w;
-  void validate_vertex(int v) const;
-  // void copy_graph(const Graph &g);
-
 public:
+  using Matrix = std::vector<std::vector<int>>;
   // Constructors
   Graph() = default;
-  explicit Graph(std::vector<std::vector<int>>);
-
-  // Copy constructor and operator
-  // Graph(const Graph &);
-  // Graph &operator=(const Graph &);
-
-  // Move constructor and operator
-  // Graph(Graph &&) noexcept;
-  // Graph &operator=(Graph &&) noexcept;
+  explicit Graph(Matrix);
 
   // Vertices and edges
   int V() const;
-  // virtual void V(int v);
   int E() const;
   int edge_weight(int v, int w) const;
-  // std::list<int> adj(int v) const;
-
-  // virtual bool is_directed() const;
-
-  // Degrees
-  // int degree(int v) const;
-
-  // Adding/removing
-  // virtual void add_edge(int v, int w, int weight = 0);
-  // virtual void remove_edge(int v, int w);
-
-  // Input/output
   std::string str() const;
-  
-  // Clean up
-  // virtual ~Graph() noexcept;
+
+private:
+  int _V = 0, _E = 0; // Number of vertices and edges
+  Matrix _w;
+  void validate_vertex(int v) const;
 };
 
+Graph::Matrix load_matrix(const std::string &path);
 std::ostream &operator<<(std::ostream &out, const Graph &g);
+
 #endif
