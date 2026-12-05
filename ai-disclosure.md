@@ -1,1 +1,1 @@
-Discolose here if and how AI was used in this assignment.
+Had it assist with building test suite as well as debugging CMake problems throughout. Had a hard time with the bitmask DP approach and used for tutoring and step by step guidance with that, as well as overall tutoring and helpful explanations of elements of Christofides algorithm

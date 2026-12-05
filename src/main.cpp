@@ -7,6 +7,7 @@
 using namespace std;
 using namespace tsp;
 
+
 int main()
 {
 
@@ -19,6 +20,11 @@ int main()
     Graph::Matrix test = load_matrix("../resources/" + path);
 
     Graph g(test);
+
+    if(!g.satisfies_triangle_inequality())
+    {
+      cout << "cannot ensure 1.5x bound because triangle inequality does not hold for input" << endl;
+    }
 
     StopWatch s;
     

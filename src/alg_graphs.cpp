@@ -37,16 +37,34 @@ void Graph::validate_vertex(int v) const
 /// @param adj_matrix 
 Graph::Graph(Matrix adj_matrix) : _V(adj_matrix.size()), _w(adj_matrix)
 {
-  for (int i = 0; i < _V; ++i)
+  for (int i = 0; i < _V; i++)
   {
     if (_w[i].size() != _V)
       throw std::runtime_error("Matrix is not sqaure");
     if (_w[i][i] != 0)
       throw std::runtime_error("Diagonal should be 0's");
-    for (int j = i + 1; j < _V; ++j)
+    for (int j = i + 1; j < _V; j++)
       if (_w[i][j] != _w[j][i])
         throw std::runtime_error("x-v should equal v-x");
   }
+}
+
+/// @brief checks if triangle inequality holds for matrix, important for 1.5x bound.
+/// @return 
+bool Graph::satisfies_triangle_inequality() const
+{
+  for (int a = 0; a < _V; a++)
+    for (int b = 0; b < _V; b++)
+      for (int c = 0; c < _V; c++)
+        if (_w[a][c] > _w[a][b] + _w[b][c])
+        {
+                  std::cout << "Triangle inequality violation:" << std::endl;
+          std::cout << "a = " << a << ", b = " << b << ", c = " << c << std::endl;
+          std::cout << _w[a][c] << " > "
+               << _w[a][b] << " + " << _w[b][c] << std::endl;
+          return false;
+        }
+  return true;
 }
 
 Graph::Matrix load_matrix(const std::string &path)

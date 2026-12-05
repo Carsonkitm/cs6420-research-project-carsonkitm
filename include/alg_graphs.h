@@ -37,6 +37,8 @@ public:
   int edge_weight(int v, int w) const;
   std::string str() const;
 
+  bool satisfies_triangle_inequality() const;
+  
 private:
   int _V = 0, _E = 0; // Number of vertices and edges
   Matrix _w;
